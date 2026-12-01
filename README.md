@@ -1,15 +1,15 @@
-# The Mirrors Dermatology Clinic — website
+# Mercy Medical Care — website
 
-First Floor, 1/95D, Avinashi Rd, Neelambur, Coimbatore 641062 · +91 93612 61413 · Mon–Sat 3–7 pm
+Physician & Dental Office · 686 Bay Street, Staten Island, NY 10304 · (718) 630-5520
 
-React + Vite multi-page site with Framer Motion animation, Lenis smooth scrolling and a
-guided booking chat assistant ("Aura").
+React + Vite multi-page site with GSAP / Lenis scroll animation, online booking with live time
+slots, a guided chat assistant ("Aura"), patient reviews, a blog and a private staff area.
 
 ## Run
 
 ```bash
 npm install
-npm run dev      # http://localhost:5173
+npm run dev      # website http://localhost:5173 + API http://localhost:3001
 npm run build    # production build in dist/
 ```
 
@@ -17,33 +17,44 @@ npm run build    # production build in dist/
 
 | Route | Content |
 | --- | --- |
-| `/` | Hero, specialities stack, journey, results, why-us bento, team, stories |
-| `/about` | Story, credentials, milestone timeline, values, numbers, the space |
-| `/treatments` | Filterable treatment menu, specialities list, conditions A–Z search, pricing, FAQ |
-| `/treatments/:slug` | One page per speciality: facts, overview, what to expect, doctor quote, FAQ, related |
-| `/journey` | Horizontal journey, first visit minute-by-minute, checklist, technology, tele-derm, payment |
-| `/results` | Before/after case studies, outcomes, gallery |
-| `/specialists` | Team with profile modals, how we work, careers |
-| `/stories` | Rating summary, filterable reviews, featured story |
-| `/contact` | Chat / call / email / WhatsApp, booking form, map, hours, FAQ |
+| `/` | Home: hero, services, how a visit works, care team, insurance, reviews, blog, booking |
+| `/about` | The practice, care team, values, the office |
+| `/treatments` · `/treatments/:slug` | Medical and dental services, one page per service |
+| `/gallery` | Photos of the office (uploaded by staff) |
+| `/reviews` | Patient reviews + the review form |
+| `/blog` · `/blog/:slug` | Health articles (written by staff in `/admin`) |
+| `/social` | Social media posts and videos |
+| `/faqs` | Frequently asked questions |
+| `/contact` | Call / email / chat, booking, map, hours |
+| `/policies` | Website privacy policy, terms, medical disclaimer |
 
 ## Chat assistant (Aura)
 
-`src/chat/flow.js` defines the conversation: booking an appointment, treatment info, prices,
+`src/chat/flow.js` defines the conversation: booking an appointment, service info, fees & insurance,
 hours & location, questions, call-back requests and contact options. Any button can open the
-chat at a specific step, e.g. `chat.open('book', { concern: 'Laser & Resurfacing' })`.
+chat at a specific step, e.g. `chat.open('book', { concern: 'Dental Cleanings & Exams' })`.
+Emergency words (chest pain, can't breathe …) show a "call 911 / 988" card.
 
-Requests from the chat and the contact form go through `submitRequest()` in `src/api.js`.
-Copy `.env.example` to `.env` and set `VITE_REQUEST_ENDPOINT` to receive them.
+## Confirm with the client before launch
 
-## Before going live
+These were set from public listings or as placeholders — check each one with Mercy Medical Care:
 
-- Clinic details (phone, WhatsApp, Instagram, address, map, hours) live in `src/data/site.js`.
-- Replace the placeholder doctors, reviews, stats, history and ₹ prices in `src/data/` with real ones.
-- Photos are stored locally in `public/images/site/<name>-<480|960|1600>.webp`. To swap one,
-  save your photo in those three widths with the same name. Logos are in `public/images/brand/`.
-- Brand colours are the CSS variables at the top of `src/styles.css` (navy, teal, aqua…).
-- The before/after images are **simulated** — use real, consented patient photos.
+- [ ] **Opening hours** — currently Mon–Fri 9 am – 5 pm, weekends closed. Change them in
+      `server/booking-rules.js` (booking slots, open/closed badge) **and** `HOURS` in `src/data/site.js`.
+- [ ] **Email** (`hello@mercymedicalcare.com`) and **domain** (`mercymedicalcare.com`) — placeholders.
+      Used in `src/data/site.js`, `index.html`, `.env` (`NOTIFY_EMAIL`, `SITE_URL`).
+- [ ] **Phone** — the sign shows (718) 630-5520; one directory lists (718) 630-5552.
+- [ ] **WhatsApp** — set to 1-718-630-5520; remove the WhatsApp buttons if the office doesn't use it.
+- [ ] **Doctor & dentist names, credentials and photos** — none are shown yet (no names are invented).
+- [ ] **Services list** — `src/data/services.js`; remove anything the office doesn't offer.
+- [ ] **Insurance plans accepted** — `src/data/` (shown on the site); none are confirmed yet.
+- [ ] **Google listing / review link** for 686 Bay Street — `GOOGLE` in `src/data/site.js`
+      (rating and count are left empty until confirmed), or set `GOOGLE_PLACES_API_KEY`.
+- [ ] **Social media links** (Instagram, Facebook, YouTube) — empty in `src/data/site.js`.
+- [ ] **Photos** — the storefront photo is the client's own; everything else is free stock
+      (see *Images & permissions*). Swap in real office photos when available.
+- [ ] **Policies** — `src/data/policies.js` is a website-only draft; have it reviewed, and link the
+      office's HIPAA Notice of Privacy Practices.
 
 ## Backend: reviews, blog and staff area
 
@@ -84,18 +95,18 @@ After that, the owner adds employees from **Staff accounts** in `/admin`.
 3. **Reschedule**, **Visited** or **Cancel** (cancelling frees the slot). Staff can also
    **Book appointment** directly for patients who phone in.
 
-Opening days, hours, slot length (30 min), notice (from tomorrow) and how far ahead patients can
-book (2 weeks) are set in `server/booking-rules.js` — the website and server both read it.
+Opening days, hours, time zone, slot length (30 min), notice (same day) and how far ahead patients can
+book (60 days) are set in `server/booking-rules.js` — the website, the open/closed badge and the server all read it.
 
 ### Data & backups
 
-Everything (database `mirrors.db` + uploaded cover images in `uploads/`) is in `server/data/`,
-or in `DATA_DIR` if set. **Back up this folder regularly.** It is git-ignored. The six starter
+Everything (database `mercy.db` + uploaded cover images in `uploads/`) is in `server/data/`,
+or in `DATA_DIR` if set. **Back up this folder regularly.** It is git-ignored. The four starter
 articles are loaded from `server/seed-posts.json` the first time the database is created.
 
 ## Images & permissions
 
-- Every photo the website uses comes from **Unsplash** (free for commercial use, no credit
+- The storefront photo (`public/images/mercy/`) is the client's own. Other photos come from **Unsplash** (free for commercial use, no credit
   required — https://unsplash.com/license). Each photo's Unsplash ID is recorded in
   `public/images/site/SOURCES.json` (view one at `https://images.unsplash.com/photo-<ID>`).
   Only use photos listed there, or the clinic's own.
@@ -106,11 +117,11 @@ articles are loaded from `server/seed-posts.json` the first time the database is
 
 ## Deploying
 
-### Option A — Vercel only (what is live now): website without the server
+### Option A — Vercel only: website without the server
 
 Vercel serves the pages but cannot run the Node server or keep a database. The site handles this:
 
-- Blog shows the six built-in articles (posts written in `/admin` will not appear).
+- Blog shows the built-in articles (posts written in `/admin` will not appear).
 - The booking form sends the patient to WhatsApp with their details pre-filled.
 - Reviews page shows a “Review us on Google” button instead of the form.
 - `/admin` shows a notice that the staff area needs the server.
@@ -128,6 +139,7 @@ npm start         # serves the website AND the API on $PORT
 ```
 
 Set `DATA_DIR` to the persistent disk and `NODE_ENV=production` (needs HTTPS for secure
-cookies). Then point the domain (themirrorsdermclinic.com) at the new host instead of Vercel.
+cookies). Then point the domain (mercymedicalcare.com — confirm) at the new host.
 
 Bookings, call-back requests and questions appear for staff under **Appointments** in `/admin`.
+# mercymedicalcare
